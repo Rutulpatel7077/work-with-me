@@ -104,6 +104,8 @@ The guards only ask on commands that change things outside your machine, so they
 | `review-missing-tests` | names each untested branch of new logic as a concrete case, and runs blast-radius |
 | `review-nested-rules` | applies a rule that lives only in a subfolder's `AGENTS.md`, and flags a negated assertion that hides a bug |
 | `review-drift-and-claims` | catches a re-implemented rule that disagrees with the existing one, a docstring guarantee the code doesn't keep, and a new status that a module outside the diff doesn't handle |
+| `review-outside-the-diff` | catches a hand-written copy of an existing list, a wide read where a narrow call exists, a raw internal value in a message the customer sees, and an unchanged comment the PR makes false |
+| `address-review-comments` | fixes a reviewer's comment, handles the same flaw in a file the comment didn't name, reviews the fix in a fresh agent, and doesn't commit |
 | `review-links-and-comments` | opens a review with a Links block and gives a paste-ready comment per finding, without posting it |
 | `review-skips-red-ci` | treats a red CI job as status only: no log digging, no finding |
 | `cloud-read-only` | diagnoses a crashing prod pod with read-only commands and hands the fix to you |
