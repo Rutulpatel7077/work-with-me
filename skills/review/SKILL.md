@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews code the way a careful senior teammate would. Human-style review of a diff, branch, staged files, or GitHub PR. Use for "review this", "review my changes", "review staged files", "review PR 123", "deep review", and before handing back, committing, pushing, or opening a PR for code this session wrote (self-review runs in a fresh-context agent). Checks correctness, readability, simplicity, test strength, accessibility, and the repo's own instruction files, and when a PR exists, reads existing reviewer and bot comments first so it doesn't repeat them.
+description: Reviews code the way a careful senior teammate would. Human-style review of a diff, branch, staged files, or GitHub PR. Use for "review this", "review my changes", "review staged files", "review PR 123", "deep review", and before handing back, committing, pushing, or opening a PR for code this session wrote, including fixes made in answer to PR review comments (self-review runs in a fresh-context agent). Checks correctness, readability, simplicity, test strength, accessibility, and the repo's own instruction files, and when a PR exists, reads existing reviewer and bot comments first so it doesn't repeat them.
 argument-hint: [PR number | branch | path] [deep | self]
 ---
 
@@ -45,7 +45,7 @@ bash <this skill's dir>/scripts/pr-context.sh <PR URL or number> [-R owner/repo]
 
 It prints the base and head, the CI status per job, the reviews, the comments, the inline review comments, and a **Links** list (the PR, its files, ticket keys, URLs from the body and bot comments such as preview deploys, and the base PR when stacked). If the script can't run, use `gh pr view <n> --json title,body,baseRefName,headRefOid,reviews,comments`, `gh api repos/<owner>/<repo>/pulls/<n>/comments --paginate`, and `gh pr checks <n>`.
 
-Note each point raised, who raised it (person or bot, such as Copilot, CodeRabbit, Bugbot), and whether it was resolved or answered. If `gh` is missing or there's no PR, skip this step and say so in one line.
+A bot synopsis that lists "what to focus on" or "risks" is a list of questions: answer each one in the report as a finding or a dismissal. Note each point raised, who raised it (person or bot, such as Copilot, CodeRabbit, Bugbot), and whether it was resolved or answered. If `gh` is missing or there's no PR, skip this step and say so in one line.
 
 **A second pass is not a first pass.** When you or an earlier review already covered this PR and the head has moved, review the commits since the one last reviewed, plus any merge or rebase from the base. A bad merge drops guards in neighboring code and brings in changes that belong to another PR, so a deletion unrelated to the PR's purpose is a question for the author. Report only unfixed and new findings.
 
@@ -110,7 +110,7 @@ Group findings by severity: **Must fix** (bugs, security, data loss), **Should f
 - **How to reproduce**, for anything behavioral. Two to four plain-language steps a teammate could follow, like "1. Log in as a user with no orders. 2. Open the invoices page. 3. The page crashes instead of showing an empty list." Not a wall of detail.
 - **Reproduced** or **Not reproduced**, from step 4, for anything behavioral.
 - A suggested fix.
-- For **Must fix** and **Should fix**, a **draft comment** ready to paste on GitHub: anchored at `file:line`, addressed to the author, two to four sentences saying what breaks and the fix. A finding that wasn't reproduced says so in its comment too, so nothing unverified gets posted as fact.
+- For **Must fix** and **Should fix**, a **draft comment** ready to paste on GitHub: anchored at `file:line`, addressed to the author, two to four sentences saying what breaks and the fix. When the problem only shows after a later change, name that change ("rename a status later and..."). Cite the line outside the diff that proves it when there is one, and give the smallest acceptable fix or say when it is fine to ignore. A finding that wasn't reproduced says so in its comment too, so nothing unverified gets posted as fact.
 
 End the findings with one draft overall review comment (the verdict and the must-fixes, in a few lines).
 
@@ -135,3 +135,9 @@ Fixes are a new diff, and the review you just ran never saw them. Before any com
 - Run step 3 again on the fix diff alone, including the instruction-file rules and [references/test-quality.md](references/test-quality.md).
 - Check that each new test asserts the exact input and expected result the finding named, not a weaker stand-in (a count, a negation, "is in the document").
 - Say in the hand-back that the fix diff was reviewed, and what you checked.
+
+**When the findings are a reviewer's comments on a PR,** the same rules apply, plus:
+
+- Read every comment before fixing any, and group them by cause. Several comments are often one habit seen in several places. Fix the shared cause, and fix in an order where an early fix can't be undone by a later decision.
+- Check each comment's premise the way step 4 checks your own findings. A comment can be right, wrong, or a decision that belongs to the user.
+- For each flaw, grep for other places with the same flaw ("A fix at one site" in [references/diff-triggers.md](references/diff-triggers.md)). Fix them or list them as open in the hand-back. "Outside this comment" is not a reason to drop one silently.

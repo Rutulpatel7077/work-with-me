@@ -69,7 +69,7 @@ If two fixes built on the same assumption have both failed, stop. Write down the
 
 ## Handing back
 
-**Never run `git commit`, `git push`, `gh pr create`, or `gh pr merge` on your own initiative.** The user reviews first. A hook asks before these commands. Treat that prompt as a safeguard, not as permission. When the user explicitly asks you to commit or push, show the file list and a short summary first.
+**Never run `git commit`, `git push`, `gh pr create`, or `gh pr merge` on your own initiative.** The user reviews first. A hook asks before these commands. Treat that prompt as a safeguard, not as permission. When the user explicitly asks you to commit or push, show the file list and a short summary first, and name any decision you left with the user that the commit would settle: a request to commit doesn't answer it. Say what is staged, committed, or checked out only from a `git status` run in the same turn, never from memory, because hooks and the user change it between turns.
 
 If the project has `.claude/work-with-me.json` with a `verify` command, a Stop hook runs it before you finish, and a failure comes back to you to fix. Suggest adding one when a repo has a reliable test command and none is configured.
 

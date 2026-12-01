@@ -27,7 +27,7 @@ Before writing logic, name the core data: the types, records, and structures the
 
 - **Subtract before you add.** Before building on existing code, remove the dead code, unused options, and redundant checks in the way. Then build on the simpler base. Leave each area a little simpler than you found it.
 - The smallest change that solves the problem. No speculative options, flags, or layers "for later".
-- Reuse what the codebase already has before writing something new.
+- Reuse what the codebase already has before writing something new. That includes values: before writing out a list or type of known values, grep for the schema or type that already defines them and derive from it, so a rename breaks the build instead of drifting.
 - Plain code over clever code. If a one-liner needs a second read, write three clear lines instead.
 - Delete dead code, unused parameters, and commented-out blocks rather than leaving them.
 - Comment only a non-obvious *why*, in one plain sentence. Good names cover the *what*. The **unslop** skill lists what to keep and what to delete.
