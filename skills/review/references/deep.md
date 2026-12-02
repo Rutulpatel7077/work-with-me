@@ -27,7 +27,7 @@ Rerun each finding's command yourself. Keep it only when the output shows the fa
 
 ## 4. Report
 
-Use the normal review report format (severity, file and line, how to reproduce, **Reproduced**, suggested fix, Already raised, verdict), plus:
+Use the normal review report format (Approach first, from review step 1, which the adversaries don't cover; then severity, file and line, how to reproduce, **Reproduced**, suggested fix, Already raised, verdict), plus:
 
 - **Found by.** Which adversaries found each finding. Agreement across models is a strong signal.
 - **Dropped.** Per adversary, how many findings were dropped and why (didn't reproduce, didn't break the intent, unverified).

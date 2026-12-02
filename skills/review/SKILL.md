@@ -1,12 +1,12 @@
 ---
 name: review
-description: Reviews code the way a careful senior teammate would. Human-style review of a diff, branch, staged files, or GitHub PR. Use for "review this", "review my changes", "review staged files", "review PR 123", "deep review", and before handing back, committing, pushing, or opening a PR for code this session wrote, including fixes made in answer to PR review comments (self-review runs in a fresh-context agent). Checks correctness, readability, simplicity, test strength, accessibility, and the repo's own instruction files, and when a PR exists, reads existing reviewer and bot comments first so it doesn't repeat them.
+description: Reviews code the way a careful senior teammate would. Human-style review of a diff, branch, staged files, or GitHub PR. Use for "review this", "review my changes", "review staged files", "review PR 123", "deep review", and before handing back, committing, pushing, or opening a PR for code this session wrote, including fixes made in answer to PR review comments (self-review runs in a fresh-context agent). Questions whether the change is needed and whether a better approach exists, then checks correctness, readability, maintainability, simplicity, test strength, accessibility, and the repo's own instruction files, and when a PR exists, reads existing reviewer and bot comments first so it doesn't repeat them.
 argument-hint: [PR number | branch | path] [deep | self]
 ---
 
 # Code review
 
-Review the way a careful senior teammate would: is it correct, can the next person read it, is it as simple as it could be? Report findings. Don't apply fixes unless asked.
+Review the way a careful senior teammate would: is this the right change to make, is it correct, can the next person read it and change it, is it as simple as it could be? Report findings. Don't apply fixes unless asked.
 
 **Deep mode.** When the user asks for a deep, adversarial, or multi-model review ("review deep", "tear this apart", "stress test this"), follow steps 1 and 2 here, then run [references/deep.md](references/deep.md) in place of steps 3 and 4. It costs several agents, so use it only when asked, or offer it in one line for a risky change.
 
@@ -34,6 +34,13 @@ When the branch, title, or body names a ticket and a tracker tool is available (
 ```
 
 Open each one and read the sections that match the changed file types (testing rules for test files, component rules for UI). Write down every explicit do/don't that applies, and check the diff against each in step 3. Name the files you read in the Verification line. Also read the project's decision docs if they exist: ADRs (`docs/adr/`, `docs/decisions/`), `CONTEXT.md`, `DESIGN.md`. A tradeoff the team already decided isn't a finding. But code that has drifted from what a decision doc says is one, because either the doc or the code is now wrong.
+
+**Question the change before the code.** A review that only reads the lines can approve a clean version of the wrong thing. Once you know the intent, write the problem the change solves in one sentence, then answer both of these by looking in the repo, not from imagination:
+
+- **Does it need to exist?** Does the codebase, a library already in use, or configuration already do this? Is the problem real for the users or callers the ticket names?
+- **Is there a better shape?** The same problem solved with less code or less risk: extending the module that already owns the concern, fixing the cause at its source instead of at each caller, a data or config change instead of code, deleting something instead of adding. Look one level up too: whether this belongs in this layer, service, or module at all.
+
+Recommend an alternative only when you can name it concretely: the files it would touch, why it's better (less code, one owner for the rule, a whole class of bug gone), and what it costs to switch now that this version is written. A choice a decision doc or the ticket already made isn't a finding. The answer goes in the report's **Approach** section, whichever way it comes out.
 
 ## 2. Read existing comments first (when there's a PR)
 
@@ -69,6 +76,7 @@ Check:
 - **Separation of concerns.** Does the feature live in its own module, or is it smeared across unrelated files? Is business logic mixed with I/O or request handling?
 - **Slop.** Narrating or stale comments, commented-out code, swallowed errors, defensive clutter, leftovers, generic names. Use the **unslop** skill's checklists.
 - **Simplicity.** Is there a smaller change that does the same thing? Abstractions with one caller, unused options, duplicated logic that already exists in the codebase.
+- **Maintainability.** Name the next likely change to this code (another type or status, a second caller, a changed rule) and walk it through: how many places need editing, and what breaks without an error if one is missed? Look for shapes that make the next bug easy to write: one fact stored or computed in two places, boolean flags that combine into states nothing handles, calls that only work in a certain order, shared mutable state, a function that is only correct when its caller remembers something. A finding names the future change and what breaks, not "this could be cleaner".
 - **Consistency.** Precedence, highest first: a written rule (the instruction files from step 1, ADRs), then what most of the repo does, then the nearest file. A nearby file that breaks a written rule is debt, not precedent: report the new copy as a finding (introduced) and mention the old ones (pre-existing). When code was copied from a sibling, compare its tests with the sibling's tests too, since a copy often takes the implementation but not the test strength.
 - **Accessibility (UI changes).** New tables, regions, dialogs, and controls have an accessible name. Scroll containers can be reached by keyboard. State is never shown only by color, weight, or position: selected or current items carry `aria-current`, `aria-selected`, or screen-reader text. Use the shared component's existing accessibility props before writing new markup. A test that can only find state through a styling attribute (`data-state`, a class) points at the same gap: if a test can't find it by role or name, neither can a screen reader. A suggested fix for "the user can't tell X apart" must cover the non-visual channel too.
 - **Security and data.** Authorization and tenant scoping compared with sibling routes, what logs and error messages can carry, untrusted files and URLs, input validation at boundaries, secrets in code, injection, destructive operations. Never copy a secret's value into the report. Give its location and type, and recommend rotating it, because a committed secret is exposed even after it's deleted.
@@ -103,7 +111,9 @@ Write the explanations and the draft comments in the **bro** skill's voice ([../
 
 Open with **Links**, in the page and in the chat summary: the PR, its files tab, the linked ticket, the preview deploy, the base PR when stacked, related PRs, and any earlier review pages. Take them from step 2's output, and include only links that exist.
 
-Group findings by severity: **Must fix** (bugs, security, data loss), **Should fix** (readability, missing tests, simplicity), **Nit** (optional polish). Each finding gets:
+Then **Approach**, before any finding: the problem the change solves in one sentence, and either one line on why this approach is sound (what you compared it with) or the concrete alternative from step 1 with its files, its benefit, and the cost of switching. A change that shouldn't exist, or should take a different shape, makes the line-level findings secondary, so say it first and set the verdict to needs rework.
+
+Group findings by severity: **Must fix** (bugs, security, data loss), **Should fix** (readability, maintainability, missing tests, simplicity), **Nit** (optional polish). Each finding gets:
 
 - The file and line, and **introduced** or **pre-existing** when reviewing a branch.
 - What's wrong and why it matters, in a sentence or two.

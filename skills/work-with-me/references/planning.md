@@ -15,7 +15,7 @@ Keep it as short as the work allows. Drop sections that don't apply.
 1. **Goal.** One or two sentences in your own words, plus what "done" looks like.
 2. **Approach.** The shape of the solution: data shapes first, which modules change or get added, and why this approach over the obvious alternative.
 3. **Research.** What you already confirmed (versions, docs, APIs, with sources), and anything still to look up before or during the work. Unknowns that could change the approach get researched *before* the plan is shown, not after.
-4. **Test plan.** Which tests to write first and what each proves, where they go, which existing test to copy the pattern from, and the exact command to run them. For behavior you can't test cheaply, the check you'll use instead.
+4. **Test plan.** Which tests to write first and what each proves (when the change lands in complex, thinly tested code, tests that pin its current behavior come first, per the **tdd** skill), where they go, which existing test to copy the pattern from, and the exact command to run them. For behavior you can't test cheaply, the check you'll use instead.
 5. **Steps.** Small units, each ending in a check. Mark which can run in parallel, which depend on others, and who does each one (you, or a delegate on which model). Delegated units get a full spec from [plan-template.md](plan-template.md).
 6. **Readiness.** Confirm you have what execution needs, so nothing stalls halfway:
    - the build, test, and lint commands, run once and working
