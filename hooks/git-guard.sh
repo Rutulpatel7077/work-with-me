@@ -17,8 +17,9 @@ safe=(
 
 matches_any() {
   local segment="$1"; shift
+  # Built-in match, not grep: a process per pattern per segment blew the hook's 10s limit.
   for pattern in "$@"; do
-    printf '%s' "$segment" | grep -Eq "$pattern" && return 0
+    [[ $segment =~ $pattern ]] && return 0
   done
   return 1
 }

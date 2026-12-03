@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 bash tests/git-guard.test.sh
 bash tests/cloud-guard.test.sh
+bash tests/guard-speed.test.sh
 bash tests/check-citations.test.sh
 bash tests/verify-stop.test.sh
 bash tests/pr-context.test.sh
