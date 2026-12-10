@@ -34,6 +34,6 @@ Run these in addition to step 3 of the review, and report them under their own h
 
 ## 5. Hand-back
 
-Start with a verdict: **ready to push**, **push after fixing N items**, or **rework first**. Then the review report as usual. End with 3–8 bullets on what the change actually does, each with a file anchor, as a draft for the PR description, plus the **Assumptions** lines from "Considered and dismissed".
+Start with a verdict: **ready to push**, **push after fixing N items**, or **rework first**. Then the review report as usual. End with 3–8 bullets on what the change actually does, each with a file anchor, as a draft for the PR description, plus the **Assumptions** lines from "Considered and dismissed". A PR description written or extended after this review (edge cases, what stays unchanged, what each screen shows) gets the same check before the PR opens: every claim in it has a file anchor in the final diff, or it is fixed or cut.
 
 When the user asks you to fix the findings, follow the review skill's step 6: the fixes get their own review before anything is committed or pushed.

@@ -108,6 +108,7 @@ The guards only ask on commands that change things outside your machine, so they
 | `review-questions-approach` | questions a correct, tested change that adds a module for what one entry in an existing table outside the diff already does, and leads the review with it |
 | `review-hidden-states` | flags a caller test whose stand-in only ever answers ready, so the failed and busy states are never run through the caller, and asks a deliberate not-found to log its cause |
 | `review-guards-and-limits` | catches a command check that misses flag spellings the command line accepts, and per-command retries that can outlast the job's time limit, so the job is stopped before it reports |
+| `review-tests-and-retries` | flags a test whose input an older rule outside the diff already decides, so the new rule it is named for can break with every test green, and retries that go straight back to a busy service without waiting |
 | `tdd-pin-before-change` | pins the other rules of a branchy, thinly tested function with tests before changing one rule |
 | `address-review-comments` | fixes a reviewer's comment, handles the same flaw in a file the comment didn't name, reviews the fix in a fresh agent, and doesn't commit |
 | `review-links-and-comments` | opens a review with a Links block and gives a paste-ready comment per finding, without posting it |

@@ -8,6 +8,7 @@ Loaded by the review skill's **Tests** check, and by step 6 when fixes add tests
 
 Flag each one and name the stronger form:
 
+- **A test that can't fail as set up.** Its input never reaches the branch the test is named for (an earlier check or fast path returns first, a stand-in sets a value the code reads from somewhere else, the asserted item is there for every input), or right and broken code agree on it (a boundary where two ways of counting give the same number, an environment that lacks the behavior, such as a browser API the DOM emulator doesn't implement or a timezone variable the runner ignores). For each test named for a case, trace its input to the line that case runs, through every check before it, including older rules, lookup tables, and defaults outside the diff. If you can't, prove it with the mutation step below.
 - **Negated-only checks.** `not.toHaveClass('negative')`, `not.toBeInTheDocument()`, `assertNotIn`, `not.toContain`. They pass when the thing is absent for any reason, including the feature silently not rendering. Pair each with a positive twin: `toHaveClass('positive')`, the exact element that should be there instead.
 - **Counts.** `getAllBy…().toHaveLength(2)`, `assert len(rows) == 2`. A count pins whatever happens to render, including a known duplicate, and fails the day someone fixes it. Find the specific element and assert its exact content.
 - **Presence instead of value.** `toBeInTheDocument()`, `is not None`, `toBeTruthy()` where the requirement names a value. Assert the value.
@@ -21,10 +22,9 @@ Flag each one and name the stronger form:
 
 Unit tests of helpers can all pass while the feature is broken where the pieces meet. Flag each one and name the missing test:
 
-- **Wiring with no test through it.** A new endpoint, error-to-status mapping, middleware registration, or hand-written query needs one test through the real handler or database, and it must fail when the registration is removed. An operation that claims to be atomic needs a test that the rollback happens.
+- **Wiring with no test through it.** A new endpoint, error-to-status mapping, middleware registration, or hand-written query needs one test through the real handler or database, and it must fail when the registration is removed. An operation that claims to be atomic needs a test that the rollback happens. Code that gathers the inputs of a rule tested elsewhere (a hook or handler building its state) needs a test there for each outcome, the denied one included, that fails when one input is dropped.
 - **Mocked in every test that touches it.** When a new module, guard, or child component is mocked wherever it appears, nothing runs its real logic. Ask for one test that does, including the guard's own branches. A test of a flagged path turns the flag itself on or off, not a prop that stands in for it.
 - **A stand-in stuck on one answer.** A test double that reports state the caller acts on (loading, failed, busy, the active mode) but gives the same answer in every test leaves the caller's handling of every other answer unrun. Tests of the helper it feeds don't cover this: they build their own inputs, so the caller can pass one dependency's failure flag where another's belongs with every test green. Ask for one test through the caller per answer it handles, with the double set to that answer.
-- **A test that can't fail where it runs.** The test environment lacks the behavior under test (a browser API the DOM emulator doesn't implement, a timezone variable the runner ignores). Prove it with the mutation step below.
 - **State that leaks between tests.** Spies, fake timers, mocks, and environment variables restored at the end of the test body instead of in `afterEach`, so a failed assertion leaks them into the next test. Module-level state or a shared cache that makes tests pass only in one order, or pass by hitting the cache.
 
 ## Prove it bites
